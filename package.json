@@ -1,0 +1,25 @@
+{
+  "name": "sbo-sdk",
+  "version": "0.0.1",
+  "description": "SAP Business One SDK - All you need to integrate SAP Business One with your application",
+  "author": "Jiafu Chen",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/joychen03/sbo-sdk.git"
+  },
+  "type": "module",
+  "module": "index.ts",
+  "devDependencies": {
+    "@biomejs/biome": "2.3.8",
+    "@types/bun": "latest",
+    "husky": "^9.1.7",
+    "ultracite": "6.3.10"
+  },
+  "peerDependencies": {
+    "typescript": "^5"
+  },
+  "scripts": {
+    "prepare": "husky"
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
+  "extends": ["ultracite/core"],
+  "files": {
+    "includes": [
+      "**/*.ts",
+      "**/*.tsx",
+      "**/*.js",
+      "**/*.jsx",
+      "!public/**/*",
+      "!dist/**/*",
+      "!migrations/**/*",
+      "!node_modules/**/*",
+      "!logs/**/*",
+      "!bun.lock"
+    ]
+  },
+  "formatter": {
+    "lineWidth": 120
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "editor.tabSize": 2,
+  "prettier.enable": false,
+  "eslint.enable": false,
+  "biome.enabled": true,
+  "editor.formatOnSave": true,
+  "editor.formatOnPaste": true,
+  "editor.defaultFormatter": "biomejs.biome",
+  "typescript.tsdk": "node_modules/typescript/lib",
+  "emmet.showExpandedAbbreviation": "never",
+  "editor.codeActionsOnSave": {
+    "source.fixAll.biome": "explicit",
+    "source.organizeImports.biome": "explicit"
+  },
+  "files.exclude": {
+    "**/node_modules": true
+  },
+  "symbols.folders.associations": {
+    "common": "folder-shared",
+    "schema": "folder-models",
+    "views": "folder-interfaces",
+    "components": "folder-blue-outline",
+    "sections": "folder-blue",
+    "blocks": "folder-orange",
+    "ui": "folder-sky",
+    "stores": "folder-context",
+    "locales": "folder-i18n",
+    "public": "folder-purple",
+    "migrations": "folder-pipes",
+    "navigation": "folder-router",
+    "lib": "folder-helpers",
+    "jobs": "folder-yellow",
+    ".vscode": "folder-config"
+  },
+  "files.associations": {
+    "*.env.*": "properties"
+  },
+  "[javascript]": {
+    "editor.defaultFormatter": "biomejs.biome"
+  },
+  "[typescript]": {
+    "editor.defaultFormatter": "biomejs.biome"
+  },
+  "[javascriptreact]": {
+    "editor.defaultFormatter": "biomejs.biome"
+  },
+  "[typescriptreact]": {
+    "editor.defaultFormatter": "biomejs.biome"
+  },
+  "[json]": {
+    "editor.defaultFormatter": "biomejs.biome"
+  },
+  "[jsonc]": {
+    "editor.defaultFormatter": "biomejs.biome"
+  },
+  "[css]": {
+    "editor.defaultFormatter": "biomejs.biome"
+  },
+  "[graphql]": {
+    "editor.defaultFormatter": "biomejs.biome"
+  }
+}
