@@ -1,8 +1,9 @@
 import { type Connection, createConnection } from "@sap/hana-client";
-import type { SboDatabaseConfig } from "../../types";
-import { getErrorMessage, verboseLog } from "../../utils";
+import { getErrorMessage, VerboseLogger } from "../../utils";
+import type { SboDatabaseConfig } from "../index";
 
 export async function hanaConnection(config: SboDatabaseConfig): Promise<Connection | null> {
+  const verboseLogger = new VerboseLogger(config.verbose, config.logger);
   try {
     const client = createConnection({
       host: config.host,
@@ -15,18 +16,18 @@ export async function hanaConnection(config: SboDatabaseConfig): Promise<Connect
       client.connect((err) => {
         if (err) {
           const errorMessage = `❌ Failed to connect to HANA database: ${getErrorMessage(err)}`;
-          verboseLog(config.verbose, errorMessage, "error");
+          verboseLogger.error(errorMessage);
           reject(err);
         }
-        verboseLog(config.verbose, "✅ Connection to HANA database successfully established");
+        verboseLogger.info("✅ Connection to HANA database successfully established");
         if (config.database) {
           client.exec(`SET SCHEMA ${config.database}`, (execErr) => {
             if (execErr) {
               const errorMessage = `❌ Failed to set HANA database schema to ${config.database}: ${getErrorMessage(execErr)}`;
-              verboseLog(config.verbose, errorMessage, "error");
+              verboseLogger.error(errorMessage);
               reject(execErr);
             }
-            verboseLog(config.verbose, `✅ HANA database schema set to ${config.database}`);
+            verboseLogger.info(`✅ HANA database schema set to ${config.database}`);
             resolve();
           });
         }
@@ -36,7 +37,7 @@ export async function hanaConnection(config: SboDatabaseConfig): Promise<Connect
     return client;
   } catch (error) {
     const errorMessage = `❌ Failed to connect to HANA database: ${getErrorMessage(error)}`;
-    verboseLog(config.verbose, errorMessage, "error");
+    verboseLogger.error(errorMessage);
     return null;
   }
 }

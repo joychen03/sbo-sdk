@@ -1,9 +1,9 @@
 import { ConnectionPool } from "mssql";
-
-import type { SboDatabaseConfig } from "../../types";
-import { getErrorMessage, verboseLog } from "../../utils";
+import { getErrorMessage, VerboseLogger } from "../../utils";
+import type { SboDatabaseConfig } from "../index";
 
 export async function mssqlConnection(config: SboDatabaseConfig): Promise<ConnectionPool | null> {
+  const verboseLogger = new VerboseLogger(config.verbose, config.logger);
   try {
     const conn = new ConnectionPool({
       server: config.host,
@@ -18,10 +18,12 @@ export async function mssqlConnection(config: SboDatabaseConfig): Promise<Connec
 
     await conn.connect();
 
+    verboseLogger.info("✅ Connection to MSSQL database successfully established");
+
     return conn;
   } catch (error) {
     const errMsg = `❌ Failed to connect to MSSQL database: ${getErrorMessage(error)}`;
-    verboseLog(config.verbose, errMsg, "error");
+    verboseLogger.error(errMsg);
     return null;
   }
 }

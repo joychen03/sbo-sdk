@@ -1,9 +1,5 @@
-export type SboDatabaseConfig = {
-  type: "hana" | "mssql";
-  host: string;
-  user: string;
-  password: string;
-  port?: number;
-  database?: string;
-  verbose?: boolean;
+export type CustomerLogger = {
+  info: (message: string, ...args: any[]) => any;
+  warn: (message: string, ...args: any[]) => any;
+  error: (message: string, ...args: any[]) => any;
 };

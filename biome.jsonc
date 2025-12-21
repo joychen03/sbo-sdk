@@ -17,5 +17,12 @@
   },
   "formatter": {
     "lineWidth": 120
+  },
+  "linter": {
+    "rules": {
+      "suspicious": {
+        "noExplicitAny": "off"
+      }
+    }
   }
 }

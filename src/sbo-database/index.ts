@@ -1,54 +1,67 @@
 import type { Connection as HanaConn } from "@sap/hana-client";
 import type { ConnectionPool as MSSQLConn } from "mssql";
-import type { SboDatabaseConfig } from "../types";
-import { getErrorMessage, verboseLog } from "../utils";
+import type { CustomerLogger } from "../types";
+import { getErrorMessage, VerboseLogger } from "../utils";
 import hanaConnection from "./drivers/hana";
 import mssqlConnection from "./drivers/mssql";
+
+export type SboDatabaseConfig = {
+  type: "hana" | "mssql";
+  host: string;
+  user: string;
+  password: string;
+  port?: number;
+  database?: string;
+  verbose?: boolean;
+  logger?: CustomerLogger;
+};
 
 export class SboDatabase {
   private connection: MSSQLConn | HanaConn | null = null;
   private readonly config: SboDatabaseConfig;
+  private readonly verboseLogger: VerboseLogger;
 
   constructor(config: SboDatabaseConfig) {
     this.config = config;
-    verboseLog(config.verbose, "🚀 Initializing SBO Database");
-    verboseLog(config.verbose, `  🔗 Host => ${config.host}`);
-    verboseLog(config.verbose, `  🔌 Port => ${config.port || "default"}`);
-    verboseLog(config.verbose, `  🏢 Database => ${config.database}`);
-    verboseLog(config.verbose, `  👤 User => ${config.user}`);
-    verboseLog(config.verbose, `  🔑 Password => ${config.password}`);
+    this.verboseLogger = new VerboseLogger(config.verbose, config.logger);
+    this.verboseLogger.info("🚀 Initializing SBO Database");
+    this.verboseLogger.info(`  🔗 Host => ${config.host}`);
+    this.verboseLogger.info(`  🔌 Port => ${config.port || "default"}`);
+    this.verboseLogger.info(`  🏢 Database => ${config.database}`);
+    this.verboseLogger.info(`  👤 User => ${config.user}`);
+    this.verboseLogger.info(`  🔑 Password => ${config.password}`);
   }
 
   async doQuery(query: string) {
     if (!this.connection) {
-      verboseLog(this.config.verbose, "🔌 Connecting to SBO Database...");
+      this.verboseLogger.info("🔌 Connecting to SBO Database...");
 
       await this.connect();
 
-      verboseLog(this.config.verbose, "✅ Connection to SBO Database established");
+      this.verboseLogger.info("✅ Connection to SBO Database established");
     }
 
     switch (this.config.type) {
       case "hana": {
-        verboseLog(this.config.verbose, "▶️ Executing HANA Query...");
+        this.verboseLogger.info("▶️ Executing HANA Query...");
 
         const result = await this.doHanaQuery(query);
 
-        verboseLog(this.config.verbose, `✅ HANA Query executed successfully with ${result.length} rows`);
+        this.verboseLogger.info(`✅ HANA Query executed successfully with ${result.length} rows`);
 
         return result;
       }
       case "mssql": {
-        verboseLog(this.config.verbose, "▶️ Executing MSSQL Query...");
+        this.verboseLogger.info("▶️ Executing MSSQL Query...");
 
         const result = await this.doMSSQLQuery(query);
 
-        verboseLog(this.config.verbose, `✅ MSSQL Query executed successfully with ${result.length} rows`);
+        this.verboseLogger.info(`✅ MSSQL Query executed successfully with ${result.length} rows`);
 
         return result;
       }
       default:
-        verboseLog(this.config.verbose, "❌ Invalid database type");
+        this.verboseLogger.error("❌ Invalid database type");
         throw new Error("Invalid database type");
     }
   }
@@ -69,6 +82,8 @@ export class SboDatabase {
         const conn = this.connection as HanaConn;
         conn.exec(query, (err, data) => {
           if (err) {
+            const errorMessage = `Failed to execute HANA Query: ${getErrorMessage(err)}`;
+            this.verboseLogger.error(errorMessage);
             reject(err);
           }
 
@@ -79,7 +94,7 @@ export class SboDatabase {
       return result as unknown[];
     } catch (error) {
       const errorMessage = `Failed to execute HANA Query: ${getErrorMessage(error)}`;
-      verboseLog(this.config.verbose, errorMessage, "error");
+      this.verboseLogger.error(errorMessage);
       throw new Error(errorMessage);
     }
   }
@@ -90,7 +105,7 @@ export class SboDatabase {
       return [...result.recordset] as unknown[];
     } catch (error) {
       const errorMessage = `Failed to execute MSSQL Query: ${getErrorMessage(error)}`;
-      verboseLog(this.config.verbose, errorMessage, "error");
+      this.verboseLogger.error(errorMessage);
       throw new Error(errorMessage);
     }
   }
